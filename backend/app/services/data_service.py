@@ -90,6 +90,64 @@ class DataService:
         
         return MarketType.A_SHARE
     
+    def _get_chinese_name(self, code: str, market: MarketType, fallback_name: str) -> str:
+        """Get Chinese name for A-share/HK stocks via AkShare"""
+        if not AKSHARE_AVAILABLE:
+            return fallback_name
+        
+        try:
+            code_clean = code.upper().strip()
+            # 去除后缀
+            for suffix in ['.SS', '.SZ', '.HK']:
+                code_clean = code_clean.replace(suffix, '')
+            
+            if market == MarketType.A_SHARE:
+                # 使用 AkShare 获取 A股中文名
+                clear_proxy_for_akshare()
+                try:
+                    # 尝试通过个股信息接口获取
+                    info_df = ak.stock_individual_info_em(symbol=code_clean)
+                    if info_df is not None and not info_df.empty:
+                        # 查找股票简称
+                        name_row = info_df[info_df['item'] == '股票简称']
+                        if not name_row.empty:
+                            return str(name_row.iloc[0]['value'])
+                except Exception:
+                    pass
+                
+                try:
+                    # 备用：通过实时行情获取
+                    df = ak.stock_zh_a_spot_em()
+                    if df is not None and not df.empty:
+                        match = df[df['代码'] == code_clean]
+                        if not match.empty:
+                            return str(match.iloc[0]['名称'])
+                except Exception:
+                    pass
+                finally:
+                    restore_proxy()
+                    
+            elif market == MarketType.HK:
+                # 港股中文名
+                clear_proxy_for_akshare()
+                try:
+                    df = ak.stock_hk_spot_em()
+                    if df is not None and not df.empty:
+                        # 港股代码补足5位
+                        hk_code = code_clean.zfill(5)
+                        match = df[df['代码'] == hk_code]
+                        if not match.empty:
+                            return str(match.iloc[0]['名称'])
+                except Exception:
+                    pass
+                finally:
+                    restore_proxy()
+                    
+        except Exception as e:
+            print(f"Error getting Chinese name for {code}: {e}")
+        
+        return fallback_name
+    
     def get_yahoo_symbol(self, code: str) -> str:
         """Convert stock code to Yahoo Finance symbol"""
         code = code.upper().strip()
@@ -137,9 +195,16 @@ class DataService:
                     change = price - prev_close
                     change_pct = (change / prev_close * 100) if prev_close > 0 else 0
                     
+                    # 获取名称 - A股/港股使用中文名
+                    yahoo_name = info.get('shortName', info.get('longName', symbol))
+                    if market in [MarketType.A_SHARE, MarketType.HK]:
+                        stock_name = self._get_chinese_name(code, market, yahoo_name)
+                    else:
+                        stock_name = yahoo_name
+                    
                     return StockQuote(
                         code=code,
-                        name=info.get('shortName', info.get('longName', symbol)),
+                        name=stock_name,
                         market=market,
                         price=price,
                         change=change,
@@ -157,9 +222,16 @@ class DataService:
                 change = info.get('regularMarketChange', price - prev_close)
                 change_pct = info.get('regularMarketChangePercent', 0)
                 
+                # 获取名称 - A股/港股使用中文名
+                yahoo_name = info.get('shortName', info.get('longName', symbol))
+                if market in [MarketType.A_SHARE, MarketType.HK]:
+                    stock_name = self._get_chinese_name(code, market, yahoo_name)
+                else:
+                    stock_name = yahoo_name
+                
                 return StockQuote(
                     code=code,
-                    name=info.get('shortName', info.get('longName', symbol)),
+                    name=stock_name,
                     market=market,
                     price=float(price),
                     change=float(change),

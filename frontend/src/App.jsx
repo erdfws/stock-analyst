@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom'
+import { TrendingUp, Wallet, Globe, Lightbulb, Settings as SettingsIcon } from 'lucide-react'
 import Dashboard from './pages/Dashboard'
 import Market from './pages/Market'
 import Analysis from './pages/Analysis'
@@ -13,31 +14,31 @@ function App() {
       <div className="app">
         <nav className="sidebar">
           <div className="logo">
-            <span className="logo-icon">📊</span>
-            <span className="logo-text">股票分析助手</span>
+            <TrendingUp className="logo-icon" size={24} strokeWidth={2} />
+            <span className="logo-text">Analyst</span>
           </div>
           <ul className="nav-links">
             <li>
               <NavLink to="/" className={({ isActive }) => isActive ? 'active' : ''}>
-                <span className="nav-icon">💼</span>
+                <Wallet className="nav-icon" size={20} strokeWidth={1.5} />
                 <span>我的投资</span>
               </NavLink>
             </li>
             <li>
               <NavLink to="/market" className={({ isActive }) => isActive ? 'active' : ''}>
-                <span className="nav-icon">🌍</span>
+                <Globe className="nav-icon" size={20} strokeWidth={1.5} />
                 <span>大盘行情</span>
               </NavLink>
             </li>
             <li>
               <NavLink to="/analysis" className={({ isActive }) => isActive ? 'active' : ''}>
-                <span className="nav-icon">💡</span>
+                <Lightbulb className="nav-icon" size={20} strokeWidth={1.5} />
                 <span>买卖建议</span>
               </NavLink>
             </li>
             <li>
               <NavLink to="/settings" className={({ isActive }) => isActive ? 'active' : ''}>
-                <span className="nav-icon">⚙️</span>
+                <SettingsIcon className="nav-icon" size={20} strokeWidth={1.5} />
                 <span>设置</span>
               </NavLink>
             </li>
@@ -59,3 +60,4 @@ function App() {
 }
 
 export default App
+

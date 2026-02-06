@@ -216,7 +216,7 @@ function Analysis() {
                         }}
                         disabled={loading || !stockCode}
                         style={{
-                            background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                            background: 'var(--accent)',
                             color: 'white',
                             border: 'none'
                         }}
@@ -277,6 +277,18 @@ function Analysis() {
                                             <span style={{ color: 'var(--text-tertiary)', marginLeft: '8px', fontSize: '12px' }}>
                                                 {item.stock_code}
                                             </span>
+                                            {item.analysis_type === 'deep' && (
+                                                <span style={{
+                                                    marginLeft: '8px',
+                                                    fontSize: '10px',
+                                                    padding: '2px 6px',
+                                                    borderRadius: '4px',
+                                                    backgroundColor: 'var(--accent)',
+                                                    color: 'white'
+                                                }}>
+                                                    深度
+                                                </span>
+                                            )}
                                         </div>
                                         <span style={{
                                             fontSize: '12px',
@@ -358,7 +370,7 @@ function Analysis() {
                             style={{
                                 width: '100%',
                                 padding: '12px 20px',
-                                background: 'linear-gradient(135deg, var(--primary), #8b5cf6)',
+                                background: 'var(--accent)',
                                 border: 'none',
                                 borderRadius: '10px',
                                 color: 'white',
@@ -369,15 +381,13 @@ function Analysis() {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 gap: '8px',
-                                transition: 'transform 0.2s, box-shadow 0.2s'
+                                transition: 'opacity 0.2s'
                             }}
                             onMouseOver={(e) => {
-                                e.currentTarget.style.transform = 'translateY(-2px)';
-                                e.currentTarget.style.boxShadow = '0 8px 20px rgba(99, 102, 241, 0.4)';
+                                e.currentTarget.style.opacity = '0.85';
                             }}
                             onMouseOut={(e) => {
-                                e.currentTarget.style.transform = 'translateY(0)';
-                                e.currentTarget.style.boxShadow = 'none';
+                                e.currentTarget.style.opacity = '1';
                             }}
                         >
                             <span>🔬</span>

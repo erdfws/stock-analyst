@@ -14,10 +14,7 @@
 .deep-analysis-header h1 {
     font-size: 28px;
     margin-bottom: 8px;
-    background: linear-gradient(135deg, var(--primary), var(--success));
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--text-primary);
 }
 
 .deep-analysis-header .subtitle {

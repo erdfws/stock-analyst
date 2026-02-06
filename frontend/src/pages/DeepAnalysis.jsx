@@ -457,16 +457,9 @@ function DeepAnalysis() {
                                     <div style={{
                                         fontSize: '48px',
                                         fontWeight: '700',
-                                        background: `linear-gradient(135deg, 
-                                            ${result.market_sentiment.fear_greed_score < 30 ? '#22c55e' :
-                                                result.market_sentiment.fear_greed_score < 50 ? '#84cc16' :
-                                                    result.market_sentiment.fear_greed_score < 70 ? '#eab308' : '#ef4444'}, 
-                                            ${result.market_sentiment.fear_greed_score < 30 ? '#16a34a' :
-                                                result.market_sentiment.fear_greed_score < 50 ? '#65a30d' :
-                                                    result.market_sentiment.fear_greed_score < 70 ? '#ca8a04' : '#dc2626'})`,
-                                        WebkitBackgroundClip: 'text',
-                                        WebkitTextFillColor: 'transparent',
-                                        backgroundClip: 'text'
+                                        color: result.market_sentiment.fear_greed_score < 30 ? '#22c55e' :
+                                            result.market_sentiment.fear_greed_score < 50 ? '#84cc16' :
+                                                result.market_sentiment.fear_greed_score < 70 ? '#eab308' : '#ef4444'
                                     }}>
                                         {result.market_sentiment.fear_greed_score}
                                     </div>
@@ -872,8 +865,8 @@ function DeepAnalysis() {
                     {/* Company Overview */}
                     {result.company_overview && (
                         <div className="company-overview-card" style={{
-                            background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.05))',
-                            border: '1px solid rgba(99, 102, 241, 0.2)',
+                            background: 'var(--bg-secondary)',
+                            border: '1px solid var(--border)',
                             borderRadius: '12px',
                             padding: '20px 24px',
                             marginBottom: '24px'

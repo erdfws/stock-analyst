@@ -434,7 +434,7 @@ async def deep_analysis_stock(code: str = Path(..., description="Stock code")):
     ai_data = ai_result['data']
     
     # 构建完整响应
-    return {
+    result = {
         # 基本信息
         "stock_code": quote.code,
         "stock_name": quote.name,
@@ -553,3 +553,20 @@ async def deep_analysis_stock(code: str = Path(..., description="Stock code")):
         # 免责声明
         "disclaimer": "⚠️ 免责声明：本分析仅供教育目的，不构成专业的财务或法律建议。投资有风险，决策需谨慎。"
     }
+    
+    # 保存到历史记录（深度分析类型）
+    try:
+        await save_analysis_history(
+            stock_code=quote.code,
+            stock_name=quote.name,
+            market=quote.market.value,
+            rating=ai_data.get('final_rating', '持有'),
+            analysis_result=json.dumps(result, ensure_ascii=False, default=str),
+            analysis_type="deep"
+        )
+    except Exception as e:
+        print(f"Error saving deep analysis history: {e}")
+    
+    return result
+
+

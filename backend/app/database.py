@@ -69,14 +69,29 @@ async def get_all_settings() -> dict:
         return {row[0]: row[1] for row in rows}
 
 async def save_analysis_history(stock_code: str, stock_name: str, market: str, 
-                                 rating: str, analysis_result: str):
-    """Save analysis result to history"""
+                                 rating: str, analysis_result: str, analysis_type: str = "normal"):
+    """Save analysis result to history
+    
+    Args:
+        analysis_type: "normal" for regular analysis, "deep" for deep analysis
+    """
     async with aiosqlite.connect(DATABASE_PATH) as db:
+        # 确保 analysis_type 列存在
+        try:
+            cursor = await db.execute("PRAGMA table_info(analysis_history)")
+            columns = [row[1] for row in await cursor.fetchall()]
+            if 'analysis_type' not in columns:
+                await db.execute("ALTER TABLE analysis_history ADD COLUMN analysis_type TEXT DEFAULT 'normal'")
+                await db.commit()
+        except:
+            pass
+        
         await db.execute("""
-            INSERT INTO analysis_history (stock_code, stock_name, market, rating, analysis_result, created_at)
-            VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-        """, (stock_code, stock_name, market, rating, analysis_result))
+            INSERT INTO analysis_history (stock_code, stock_name, market, rating, analysis_result, analysis_type, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        """, (stock_code, stock_name, market, rating, analysis_result, analysis_type))
         await db.commit()
+
 
 async def get_analysis_history(limit: int = 20) -> list:
     """Get recent analysis history"""
@@ -93,7 +108,7 @@ async def get_analysis_history(limit: int = 20) -> list:
         
         cursor = await db.execute("""
             SELECT id, stock_code, COALESCE(stock_name, stock_code) as stock_name, 
-                   market, rating, created_at 
+                   market, rating, created_at, COALESCE(analysis_type, 'normal') as analysis_type
             FROM analysis_history 
             ORDER BY created_at DESC 
             LIMIT ?
@@ -106,7 +121,8 @@ async def get_analysis_history(limit: int = 20) -> list:
                 "stock_name": row[2],
                 "market": row[3],
                 "rating": row[4],
-                "created_at": row[5]
+                "created_at": row[5],
+                "analysis_type": row[6]
             }
             for row in rows
         ]

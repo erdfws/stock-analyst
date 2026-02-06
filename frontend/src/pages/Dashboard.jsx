@@ -158,7 +158,7 @@ function Dashboard() {
 
             {/* 持仓汇总 */}
             {portfolio.portfolio.length > 0 && (
-                <div className="card" style={{ marginBottom: '24px', background: 'linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%)' }}>
+                <div className="card" style={{ marginBottom: '24px' }}>
                     <h3 className="section-title">💰 持仓汇总</h3>
                     <div className="grid grid-4" style={{ marginTop: '16px' }}>
                         <div className="stat-card">
